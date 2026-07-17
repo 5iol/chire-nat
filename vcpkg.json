@@ -1,0 +1,11 @@
+{
+  "name": "chirenat",
+  "version": "1.0.0",
+  "dependencies": [
+    {
+      "name": "openssl",
+      "triplet": "x64-windows"
+    }
+  ],
+  "builtin-baseline": "a1a418d02d2a6137816b4b85f3215ad5d178e7b4"
+}

@@ -1,0 +1,81 @@
+# Compilation artifacts
+bin/
+build/
+*.o
+*.obj
+*.exe
+*.dll
+*.lib
+*.a
+*.out
+*.so
+*.dylib
+
+# Log files
+log/
+*.log
+
+# Configuration files
+config.ini
+*.conf
+
+# SSL certificates (generated locally)
+certs/
+client/certs/
+server/certs/
+
+# OpenSSL installation
+openssl-install/
+C:/OpenSSL-Win64/
+
+# IDE files
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.suo
+.idea/
+*.swp
+*.swo
+*~
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+Makefile
+cmake_install.cmake
+install_manifest.txt
+
+# Package/distribution
+dist/
+*.zip
+*.tar.gz
+*.tar.bz2
+
+# Windows
+Thumbs.db
+Desktop.ini
+*.stackdump
+
+# Linux
+.DS_Store
+.*.swp
+
+# Third-party libraries
+lib/
+*.dll
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+
+docs/
+
+# Build scripts generated output
+*.bat.output
+*.sh.output
+
+# Test files
+tests/*.log
+tests/*.txt
