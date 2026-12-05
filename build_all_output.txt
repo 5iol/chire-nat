@@ -1,0 +1,71 @@
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.14.27
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+========================================
+Compiling nat_server.exe...
+========================================
+nat_server.cpp
+G:\WorkSpace\ChireNat\include\chirenat/logger.h(57): warning C4996: 'localtime': This function or variable may be unsafe. Consider using localtime_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+G:\WorkSpace\ChireNat\include\chirenat/logger.h(100): warning C4996: 'localtime': This function or variable may be unsafe. Consider using localtime_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+nat_server.cpp(374): warning C4244: “初始化”: 从“SOCKET”转换到“int”，可能丢失数据
+nat_server.cpp(386): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+nat_server.cpp(388): warning C4996: 'gethostbyname': Use getaddrinfo() or GetAddrInfoW() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+nat_server.cpp(847): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+nat_server.cpp(940): warning C4244: “初始化”: 从“SOCKET”转换到“int”，可能丢失数据
+nat_server.cpp(2104): warning C4244: “初始化”: 从“SOCKET”转换到“int”，可能丢失数据
+nat_server.cpp(2145): warning C4244: “初始化”: 从“SOCKET”转换到“int”，可能丢失数据
+nat_server.cpp(2118): warning C4996: 'inet_ntoa': Use inet_ntop() or InetNtop() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+Microsoft (R) Incremental Linker Version 14.44.35223.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+/out:nat_server.exe 
+/LIBPATH:C:\OpenSSL-Win64\lib\VC\x64\MD 
+libssl.lib 
+libcrypto.lib 
+ws2_32.lib 
+crypt32.lib 
+/OUT:G:\WorkSpace\ChireNat\server\nat_server.exe 
+nat_server.obj 
+SERVER COMPILATION SUCCESS!
+
+========================================
+Compiling nat_client.exe...
+========================================
+nat_client.cpp
+G:\WorkSpace\ChireNat\include\chirenat/logger.h(57): warning C4996: 'localtime': This function or variable may be unsafe. Consider using localtime_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+G:\WorkSpace\ChireNat\include\chirenat/logger.h(100): warning C4996: 'localtime': This function or variable may be unsafe. Consider using localtime_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+nat_client.cpp(571): warning C4477: “snprintf”: 格式字符串“%d”需要类型“int”的参数，但可变参数 3 拥有了类型“socket_t”
+nat_client.cpp(571): note: 请考虑在格式字符串中使用“%lld”
+nat_client.cpp(571): note: 请考虑在格式字符串中使用“%Id”
+nat_client.cpp(571): note: 请考虑在格式字符串中使用“%I64d”
+nat_client.cpp(574): warning C4244: “参数”: 从“socket_t”转换到“int”，可能丢失数据
+nat_client.cpp(550): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+nat_client.cpp(610): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+nat_client.cpp(612): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+nat_client.cpp(860): warning C4477: “snprintf”: 格式字符串“%d”需要类型“int”的参数，但可变参数 3 拥有了类型“socket_t”
+nat_client.cpp(860): note: 请考虑在格式字符串中使用“%lld”
+nat_client.cpp(860): note: 请考虑在格式字符串中使用“%Id”
+nat_client.cpp(860): note: 请考虑在格式字符串中使用“%I64d”
+Microsoft (R) Incremental Linker Version 14.44.35223.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+/out:nat_client.exe 
+/LIBPATH:C:\OpenSSL-Win64\lib\VC\x64\MD 
+libssl.lib 
+libcrypto.lib 
+ws2_32.lib 
+crypt32.lib 
+shell32.lib 
+user32.lib 
+gdi32.lib 
+/OUT:G:\WorkSpace\ChireNat\client\nat_client.exe 
+nat_client.obj 
+CLIENT COMPILATION SUCCESS!
+
+========================================
+ALL COMPILATION SUCCESS!
+Server: G:\WorkSpace\ChireNat\server\nat_server.exe
+Client: G:\WorkSpace\ChireNat\client\nat_client.exe
+========================================

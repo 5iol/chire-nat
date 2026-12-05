@@ -5,10 +5,11 @@
 
 #include <windows.h>
 #include <tchar.h>
+#include <atomic>
 
 #define WM_TRAYMESSAGE (WM_USER + 100)
 
-extern bool g_running;
+extern std::atomic<bool> g_running;
 
 class TrayIcon {
 private:
@@ -68,7 +69,7 @@ private:
                 break;
             }
             case 2: {
-                g_running = false;
+                g_running.store(false);
                 PostQuitMessage(0);
                 break;
             }

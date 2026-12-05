@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChireNat 管理后台</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <script src="https://unpkg.com/@element-plus/icons-vue"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-box {
+            width: 400px;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-title {
+            text-align: center;
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .admin-layout { min-height: 100vh; }
+        .sidebar { background: #001529; color: white; height: 100vh; }
+        .logo-section {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #002140;
+        }
+        .logo-section h1 {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .header {
+            background: white;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .content {
+            padding: 24px;
+            background: #f0f2f5;
+            min-height: calc(100vh - 64px);
+        }
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .stat-title { color: #999; font-size: 14px; margin-bottom: 8px; }
+        .stat-value { font-size: 32px; font-weight: bold; color: #333; }
+        
+        .page-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+        }
+        .page-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .domain-tag {
+            font-family: monospace;
+            background: #f0f5ff;
+            color: #1890ff;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .token-display {
+            font-family: monospace;
+            background: #f6f8fa;
+            padding: 12px;
+            border-radius: 4px;
+            word-break: break-all;
+            font-size: 13px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 登录页面 -->
+        <div v-if="!isLoggedIn" class="login-container">
+            <div class="login-box">
+                <div class="login-logo">C</div>
+                <h2 class="login-title">ChireNat 管理后台</h2>
+                
+                <el-tabs v-model="loginTab">
+                    <el-tab-pane label="账号登录" name="login">
+                        <el-form :model="loginForm" @submit.prevent="handleLogin">
+                            <el-form-item>
+                                <el-input v-model="loginForm.username" placeholder="用户名" size="large" :prefix-icon="UserIcon"></el-input>
+                            </el-form-item>
+                            <el-form-item>
+                                <el-input v-model="loginForm.password" type="password" placeholder="密码" size="large" :prefix-icon="LockIcon" show-password></el-input>
+                            </el-form-item>
+                            <el-button type="primary" size="large" style="width: 100%" @click="handleLogin" :loading="loading">
+                                登 录
+                            </el-button>
+                        </el-form>
+                    </el-tab-pane>
+                    
+                    <el-tab-pane label="手机登录" name="phone">
+                        <el-form>
+                            <el-form-item>
+                                <el-input v-model="phoneForm.phone" placeholder="手机号" size="large" :prefix-icon="IphoneIcon"></el-input>
+                            </el-form-item>
+                            <el-form-item>
+                                <el-input v-model="phoneForm.code" placeholder="验证码" size="large" :prefix-icon="MessageIcon">
+                                    <template #append>
+                                        <el-button :disabled="codeCountdown > 0" @click="sendCode('login', phoneForm.phone)">
+                                            {{ codeCountdown > 0 ? codeCountdown + 's' : '获取验证码' }}
+                                        </el-button>
+                                    </template>
+                                </el-input>
+                            </el-form-item>
+                            <el-button type="primary" size="large" style="width: 100%" @click="handlePhoneLogin" :loading="loading">
+                                登 录
+                            </el-button>
+                        </el-form>
+                    </el-tab-pane>
+                </el-tabs>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <el-link type="primary" @click="loginTab = 'register'" v-if="loginTab !== 'register'">没有账号？立即注册</el-link>
+                </div>
+                
+                <el-divider v-else></el-divider>
+                
+                <el-form v-if="loginTab === 'register'" :model="registerForm">
+                    <el-form-item>
+                        <el-input v-model="registerForm.username" placeholder="用户名" size="large" :prefix-icon="UserIcon"></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-input v-model="registerForm.password" type="password" placeholder="密码" size="large" :prefix-icon="LockIcon" show-password></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-input v-model="registerForm.phone" placeholder="手机号" size="large" :prefix-icon="IphoneIcon"></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-input v-model="registerForm.verification_code" placeholder="验证码" size="large" :prefix-icon="MessageIcon">
+                            <template #append>
+                                <el-button :disabled="codeCountdown > 0" @click="sendCode('register', registerForm.phone)">
+                                    {{ codeCountdown > 0 ? codeCountdown + 's' : '获取验证码' }}
+                                </el-button>
+                            </template>
+                        </el-input>
+                    </el-form-item>
+                    <el-button type="primary" size="large" style="width: 100%" @click="handleRegister" :loading="loading">
+                        注 册
+                    </el-button>
+                </el-form>
+            </div>
+        </div>
+        
+        <!-- 管理后台 -->
+        <el-container v-else class="admin-layout">
+            <el-aside width="220px" class="sidebar">
+                <div class="logo-section">
+                    <h1>ChireNat</h1>
+                </div>
+                <el-menu
+                    :default-active="activeMenu"
+                    background-color="#001529"
+                    text-color="#ffffffa6"
+                    active-text-color="#ffffff"
+                    @select="activeMenu = $event">
+                    <el-menu-item index="dashboard" @click="currentPage = 'dashboard'">
+                        <el-icon><OdometerIcon /></el-icon>
+                        <span>控制台</span>
+                    </el-menu-item>
+                    <el-menu-item index="tunnels" @click="currentPage = 'tunnels'; loadTokens()">
+                        <el-icon><ConnectionIcon /></el-icon>
+                        <span>隧道管理</span>
+                    </el-menu-item>
+                    <el-menu-item index="mappings" @click="currentPage = 'mappings'; loadMappings()">
+                        <el-icon><LinkIcon /></el-icon>
+                        <span>端口映射</span>
+                    </el-menu-item>
+                    <el-menu-item index="subdomains" @click="currentPage = 'subdomains'; loadSubdomains()">
+                        <el-icon><GlobeIcon /></el-icon>
+                        <span>子域名</span>
+                    </el-menu-item>
+                    <el-menu-item index="orders" @click="currentPage = 'orders'; loadOrders()">
+                        <el-icon><ShoppingCartIcon /></el-icon>
+                        <span>我的订单</span>
+                    </el-menu-item>
+                    <el-menu-item index="profile" @click="currentPage = 'profile'">
+                        <el-icon><UserIcon /></el-icon>
+                        <span>个人设置</span>
+                    </el-menu-item>
+                </el-menu>
+            </el-aside>
+            
+            <el-container>
+                <el-header class="header">
+                    <h3>{{ pageTitle }}</h3>
+                    <div class="user-info">
+                        <el-dropdown @command="handleUserCommand">
+                            <el-button type="text">
+                                <el-icon style="margin-right: 4px;"><UserIcon /></el-icon>
+                                {{ userInfo.username || '用户' }}
+                                <el-icon><ArrowDownIcon /></el-icon>
+                            </el-button>
+                            <template #dropdown>
+                                <el-dropdown-menu>
+                                    <el-dropdown-item command="profile">个人设置</el-dropdown-item>
+                                    <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
+                                </el-dropdown-menu>
+                            </template>
+                        </el-dropdown>
+                    </div>
+                </el-header>
+                
+                <el-main class="content">
+                    <!-- 控制台 -->
+                    <div v-if="currentPage === 'dashboard'">
+                        <el-row :gutter="16">
+                            <el-col :span="6">
+                                <div class="stat-card">
+                                    <div class="stat-title">隧道 Token</div>
+                                    <div class="stat-value">{{ tokens.length }}</div>
+                                </div>
+                            </el-col>
+                            <el-col :span="6">
+                                <div class="stat-card">
+                                    <div class="stat-title">端口映射</div>
+                                    <div class="stat-value">{{ mappings.length }}</div>
+                                </div>
+                            </el-col>
+                            <el-col :span="6">
+                                <div class="stat-card">
+                                    <div class="stat-title">子域名</div>
+                                    <div class="stat-value">{{ subdomains.length }}</div>
+                                </div>
+                            </el-col>
+                            <el-col :span="6">
+                                <div class="stat-card">
+                                    <div class="stat-title">订单数</div>
+                                    <div class="stat-value">{{ orders.length }}</div>
+                                </div>
+                            </el-col>
+                        </el-row>
+                        
+                        <div class="page-card" style="margin-top: 24px;">
+                            <div class="page-title">快速开始</div>
+                            <el-steps :active="3" simple>
+                                <el-step title="1. 注册账号" description="创建您的 ChireNat 账号"></el-step>
+                                <el-step title="2. 获取 Token" description="在隧道管理中生成 Token"></el-step>
+                                <el-step title="3. 配置客户端" description="使用 Token 配置您的客户端"></el-step>
+                                <el-step title="4. 开始使用" description="开始访问您的内网服务"></el-step>
+                            </el-steps>
+                        </div>
+                    </div>
+                    
+                    <!-- 隧道管理 -->
+                    <div v-else-if="currentPage === 'tunnels'">
+                        <div class="page-card">
+                            <div class="page-title">
+                                <span>隧道 Token</span>
+                                <el-button type="primary" @click="showCreateTokenDialog = true">
+                                    <el-icon><PlusIcon /></el-icon> 创建 Token
+                                </el-button>
+                            </div>
+                            
+                            <el-table :data="tokens" v-if="tokens.length > 0" stripe>
+                                <el-table-column prop="id" label="ID" width="60"></el-table-column>
+                                <el-table-column prop="description" label="描述" width="150"></el-table-column>
+                                <el-table-column label="Token">
+                                    <template #default="{ row }">
+                                        <div class="token-display">
+                                            {{ row.token }}
+                                            <el-button size="small" link @click="copyText(row.token)">
+                                                <el-icon><CopyDocumentIcon /></el-icon>
+                                            </el-button>
+                                        </div>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="status" label="状态" width="80">
+                                    <template #default="{ row }">
+                                        <el-tag :type="row.status === 'active' ? 'success' : 'info'">
+                                            {{ row.status === 'active' ? '有效' : '已撤销' }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="expires_at" label="过期时间" width="180">
+                                    <template #default="{ row }">
+                                        {{ formatDate(row.expires_at) }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="100">
+                                    <template #default="{ row }">
+                                        <el-button type="danger" size="small" @click="revokeToken(row.id)" :disabled="row.status !== 'active'">
+                                            撤销
+                                        </el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                            <div v-else class="empty-state">
+                                <el-icon size="48"><ConnectionIcon /></el-icon>
+                                <p style="margin-top: 16px;">暂无 Token，点击右上角创建</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 端口映射 -->
+                    <div v-else-if="currentPage === 'mappings'">
+                        <div class="page-card">
+                            <div class="page-title">
+                                <span>端口映射</span>
+                                <el-button type="primary" @click="showCreateMappingDialog = true">
+                                    <el-icon><PlusIcon /></el-icon> 创建映射
+                                </el-button>
+                            </div>
+                            
+                            <el-table :data="mappings" v-if="mappings.length > 0" stripe>
+                                <el-table-column prop="id" label="ID" width="60"></el-table-column>
+                                <el-table-column prop="name" label="名称" width="120"></el-table-column>
+                                <el-table-column label="服务端端口" width="120">
+                                    <template #default="{ row }">
+                                        <el-tag type="warning">{{ row.tunnel_port }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="本地地址" width="180">
+                                    <template #default="{ row }">
+                                        {{ row.local_host }}:{{ row.local_port }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="protocol" label="协议" width="80">
+                                    <template #default="{ row }">
+                                        <el-tag>{{ row.protocol.toUpperCase() }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="status" label="状态" width="80">
+                                    <template #default="{ row }">
+                                        <el-tag :type="row.status === 'active' ? 'success' : 'info'">
+                                            {{ row.status === 'active' ? '运行中' : '已停止' }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="150">
+                                    <template #default="{ row }">
+                                        <el-button size="small" @click="editMapping(row)">编辑</el-button>
+                                        <el-button type="danger" size="small" @click="deleteMapping(row.id)">删除</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                            <div v-else class="empty-state">
+                                <el-icon size="48"><LinkIcon /></el-icon>
+                                <p style="margin-top: 16px;">暂无映射，点击右上角创建</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 子域名 -->
+                    <div v-else-if="currentPage === 'subdomains'">
+                        <div class="page-card">
+                            <div class="page-title">
+                                <span>子域名</span>
+                                <el-button type="primary" @click="showCreateSubdomainDialog = true">
+                                    <el-icon><PlusIcon /></el-icon> 申请子域名
+                                </el-button>
+                            </div>
+                            
+                            <el-table :data="subdomains" v-if="subdomains.length > 0" stripe>
+                                <el-table-column prop="id" label="ID" width="60"></el-table-column>
+                                <el-table-column label="域名" width="250">
+                                    <template #default="{ row }">
+                                        <span class="domain-tag">{{ row.subdomain }}.{{ baseDomain }}</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="关联映射" width="120">
+                                    <template #default="{ row }">
+                                        {{ getMappingName(row.mapping_id) }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="ssl_enabled" label="SSL" width="80">
+                                    <template #default="{ row }">
+                                        <el-tag :type="row.ssl_enabled ? 'success' : 'info'">
+                                            {{ row.ssl_enabled ? '已启用' : '未启用' }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="status" label="状态" width="80">
+                                    <template #default="{ row }">
+                                        <el-tag :type="row.status === 'active' ? 'success' : 'info'">
+                                            {{ row.status === 'active' ? '正常' : '已停用' }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="100">
+                                    <template #default="{ row }">
+                                        <el-button type="danger" size="small" @click="deleteSubdomain(row.id)">释放</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                            <div v-else class="empty-state">
+                                <el-icon size="48"><GlobeIcon /></el-icon>
+                                <p style="margin-top: 16px;">暂无子域名，点击右上角申请</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 订单 -->
+                    <div v-else-if="currentPage === 'orders'">
+                        <div class="page-card">
+                            <div class="page-title">
+                                <span>我的订单</span>
+                                <el-button type="primary" @click="showCreateOrderDialog = true">
+                                    <el-icon><PlusIcon /></el-icon> 创建订单
+                                </el-button>
+                            </div>
+                            
+                            <el-table :data="orders" v-if="orders.length > 0" stripe>
+                                <el-table-column prop="order_no" label="订单号" width="200"></el-table-column>
+                                <el-table-column prop="plan_type" label="套餐" width="100">
+                                    <template #default="{ row }">
+                                        <el-tag>{{ getPlanName(row.plan_type) }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="amount" label="金额" width="100">
+                                    <template #default="{ row }">
+                                        ¥{{ row.amount }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="status" label="状态" width="100">
+                                    <template #default="{ row }">
+                                        <el-tag :type="getOrderStatusType(row.status)">
+                                            {{ getOrderStatusName(row.status) }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="有效期" width="200">
+                                    <template #default="{ row }">
+                                        {{ row.start_date }} 至 {{ row.end_date }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="created_at" label="创建时间" width="180">
+                                    <template #default="{ row }">
+                                        {{ formatDate(row.created_at) }}
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                            <div v-else class="empty-state">
+                                <el-icon size="48"><ShoppingCartIcon /></el-icon>
+                                <p style="margin-top: 16px;">暂无订单，点击右上角创建</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 个人设置 -->
+                    <div v-else-if="currentPage === 'profile'">
+                        <div class="page-card">
+                            <div class="page-title">个人设置</div>
+                            <el-form :model="profileForm" label-width="100px" style="max-width: 500px;">
+                                <el-form-item label="用户名">
+                                    <el-input v-model="profileForm.username" disabled></el-input>
+                                </el-form-item>
+                                <el-form-item label="手机号">
+                                    <el-input v-model="profileForm.phone" disabled></el-input>
+                                </el-form-item>
+                                <el-form-item label="邮箱">
+                                    <el-input v-model="profileForm.email" placeholder="请输入邮箱"></el-input>
+                                </el-form-item>
+                                <el-form-item label="新密码">
+                                    <el-input v-model="profileForm.password" type="password" show-password placeholder="留空则不修改"></el-input>
+                                </el-form-item>
+                                <el-form-item>
+                                    <el-button type="primary" @click="updateProfile">保存修改</el-button>
+                                </el-form-item>
+                            </el-form>
+                        </div>
+                    </div>
+                </el-main>
+            </el-container>
+        </el-container>
+        
+        <!-- 创建 Token 对话框 -->
+        <el-dialog v-model="showCreateTokenDialog" title="创建隧道 Token" width="400px">
+            <el-form :model="newToken">
+                <el-form-item label="描述">
+                    <el-input v-model="newToken.description" placeholder="例如：PC 客户端"></el-input>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="showCreateTokenDialog = false">取消</el-button>
+                <el-button type="primary" @click="createToken">创建</el-button>
+            </template>
+        </el-dialog>
+        
+        <!-- 创建映射对话框 -->
+        <el-dialog v-model="showCreateMappingDialog" :title="editingMapping ? '编辑映射' : '创建映射'" width="500px">
+            <el-form :model="mappingForm" label-width="100px">
+                <el-form-item label="名称">
+                    <el-input v-model="mappingForm.name" placeholder="为映射起个名字"></el-input>
+                </el-form-item>
+                <el-form-item label="本地地址">
+                    <el-input v-model="mappingForm.local_host" placeholder="127.0.0.1"></el-input>
+                </el-form-item>
+                <el-form-item label="本地端口">
+                    <el-input-number v-model="mappingForm.local_port" :min="1" :max="65535"></el-input-number>
+                </el-form-item>
+                <el-form-item label="协议">
+                    <el-select v-model="mappingForm.protocol">
+                        <el-option label="TCP" value="tcp"></el-option>
+                        <el-option label="HTTP" value="http"></el-option>
+                    </el-select>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="showCreateMappingDialog = false">取消</el-button>
+                <el-button type="primary" @click="saveMapping">保存</el-button>
+            </template>
+        </el-dialog>
+        
+        <!-- 创建子域名对话框 -->
+        <el-dialog v-model="showCreateSubdomainDialog" title="申请子域名" width="500px">
+            <el-form :model="subdomainForm" label-width="120px">
+                <el-form-item label="子域名">
+                    <el-input v-model="subdomainForm.subdomain" placeholder="myapp">
+                        <template #append>.{{ baseDomain }}</template>
+                    </el-input>
+                </el-form-item>
+                <el-form-item label="关联映射">
+                    <el-select v-model="subdomainForm.mapping_id" placeholder="选择映射" clearable>
+                        <el-option v-for="m in mappings" :key="m.id" :label="m.name" :value="m.id"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="启用 SSL">
+                    <el-switch v-model="subdomainForm.ssl_enabled"></el-switch>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="showCreateSubdomainDialog = false">取消</el-button>
+                <el-button type="primary" @click="createSubdomain">申请</el-button>
+            </template>
+        </el-dialog>
+        
+        <!-- 创建订单对话框 -->
+        <el-dialog v-model="showCreateOrderDialog" title="创建订单" width="400px">
+            <el-form :model="orderForm" label-width="100px">
+                <el-form-item label="套餐类型">
+                    <el-select v-model="orderForm.plan_type">
+                        <el-option label="基础版 (¥99/月)" value="basic"></el-option>
+                        <el-option label="专业版 (¥599/年)" value="pro"></el-option>
+                        <el-option label="企业版 (¥1999/年)" value="enterprise"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="金额">
+                    <el-input-number v-model="orderForm.amount" :min="0" :precision="2"></el-input-number>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="showCreateOrderDialog = false">取消</el-button>
+                <el-button type="primary" @click="createOrder">创建</el-button>
+            </template>
+        </el-dialog>
+    </div>
+    
+    <script>
+        const { createApp, ref, reactive, computed, onMounted } = Vue;
+        const { ElMessage, ElMessageBox } = ElementPlus;
+        const Icons = ElementPlusIconsVue;
+        
+        const API_BASE = window.location.origin.replace('8080', '8000');
+        const BASE_DOMAIN = 'chirenat.com';
+        
+        const app = createApp({
+            setup() {
+                const isLoggedIn = ref(false);
+                const loading = ref(false);
+                const loginTab = ref('login');
+                const activeMenu = ref('dashboard');
+                const currentPage = ref('dashboard');
+                const codeCountdown = ref(0);
+                
+                const userInfo = reactive({
+                    id: null,
+                    username: '',
+                    phone: '',
+                    email: ''
+                });
+                
+                const token = ref(localStorage.getItem('chirenat_token') || '');
+                const refreshToken = ref(localStorage.getItem('chirenat_refresh_token') || '');
+                
+                const loginForm = reactive({
+                    username: '',
+                    password: ''
+                });
+                
+                const phoneForm = reactive({
+                    phone: '',
+                    verification_code: ''
+                });
+                
+                const registerForm = reactive({
+                    username: '',
+                    password: '',
+                    phone: '',
+                    verification_code: ''
+                });
+                
+                const newToken = reactive({ description: '' });
+                const showCreateTokenDialog = ref(false);
+                
+                const mappingForm = reactive({
+                    name: '',
+                    local_host: '127.0.0.1',
+                    local_port: 8080,
+                    protocol: 'tcp'
+                });
+                const showCreateMappingDialog = ref(false);
+                const editingMapping = ref(null);
+                
+                const subdomainForm = reactive({
+                    subdomain: '',
+                    mapping_id: null,
+                    ssl_enabled: false
+                });
+                const showCreateSubdomainDialog = ref(false);
+                
+                const orderForm = reactive({
+                    plan_type: 'basic',
+                    amount: 99
+                });
+                const showCreateOrderDialog = ref(false);
+                
+                const tokens = ref([]);
+                const mappings = ref([]);
+                const subdomains = ref([]);
+                const orders = ref([]);
+                
+                const profileForm = reactive({
+                    username: '',
+                    phone: '',
+                    email: '',
+                    password: ''
+                });
+                
+                const pageTitle = computed(() => {
+                    const titles = {
+                        dashboard: '控制台',
+                        tunnels: '隧道管理',
+                        mappings: '端口映射',
+                        subdomains: '子域名',
+                        orders: '我的订单',
+                        profile: '个人设置'
+                    };
+                    return titles[currentPage.value] || 'ChireNat';
+                });
+                
+                onMounted(() => {
+                    const savedToken = localStorage.getItem('chirenat_token');
+                    if (savedToken) {
+                        token.value = savedToken;
+                        isLoggedIn.value = true;
+                        loadUserInfo();
+                        loadTokens();
+                    }
+                });
+                
+                const apiRequest = async (url, options = {}) => {
+                    const headers = {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    };
+                    if (token.value) {
+                        headers['Authorization'] = `Bearer ${token.value}`;
+                    }
+                    
+                    const response = await fetch(`${API_BASE}${url}`, {
+                        ...options,
+                        headers
+                    });
+                    
+                    if (response.status === 401) {
+                        handleLogout();
+                        throw new Error('未授权');
+                    }
+                    
+                    if (!response.ok) {
+                        const error = await response.json().catch(() => ({ detail: '请求失败' }));
+                        throw new Error(error.detail || '请求失败');
+                    }
+                    
+                    return response.json();
+                };
+                
+                const sendCode = async (purpose, phone) => {
+                    if (!phone) {
+                        ElMessage.warning('请输入手机号');
+                        return;
+                    }
+                    try {
+                        const data = await apiRequest('/api/auth/send-code', {
+                            method: 'POST',
+                            body: JSON.stringify({ phone, purpose })
+                        });
+                        ElMessage.success('验证码已发送');
+                        if (data.debug_code) {
+                            ElMessageBox.alert(
+                                `验证码: ${data.debug_code}`,
+                                '开发模式 - 验证码',
+                                { confirmButtonText: '知道了' }
+                            );
+                        }
+                        codeCountdown.value = 60;
+                        const timer = setInterval(() => {
+                            codeCountdown.value--;
+                            if (codeCountdown.value <= 0) clearInterval(timer);
+                        }, 1000);
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    }
+                };
+                
+                const handleLogin = async () => {
+                    if (!loginForm.username || !loginForm.password) {
+                        ElMessage.warning('请输入用户名和密码');
+                        return;
+                    }
+                    loading.value = true;
+                    try {
+                        const data = await apiRequest('/api/auth/login', {
+                            method: 'POST',
+                            body: JSON.stringify(loginForm)
+                        });
+                        token.value = data.access_token;
+                        refreshToken.value = data.refresh_token;
+                        localStorage.setItem('chirenat_token', token.value);
+                        localStorage.setItem('chirenat_refresh_token', refreshToken.value);
+                        isLoggedIn.value = true;
+                        ElMessage.success('登录成功');
+                        loadUserInfo();
+                        loadTokens();
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+                
+                const handlePhoneLogin = async () => {
+                    if (!phoneForm.phone || !phoneForm.verification_code) {
+                        ElMessage.warning('请输入手机号和验证码');
+                        return;
+                    }
+                    loading.value = true;
+                    try {
+                        const data = await apiRequest('/api/auth/phone-login', {
+                            method: 'POST',
+                            body: JSON.stringify(phoneForm)
+                        });
+                        token.value = data.access_token;
+                        refreshToken.value = data.refresh_token;
+                        localStorage.setItem('chirenat_token', token.value);
+                        localStorage.setItem('chirenat_refresh_token', refreshToken.value);
+                        isLoggedIn.value = true;
+                        ElMessage.success('登录成功');
+                        loadUserInfo();
+                        loadTokens();
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+                
+                const handleRegister = async () => {
+                    if (!registerForm.username || !registerForm.password || !registerForm.phone || !registerForm.verification_code) {
+                        ElMessage.warning('请填写完整信息');
+                        return;
+                    }
+                    loading.value = true;
+                    try {
+                        const data = await apiRequest('/api/auth/register', {
+                            method: 'POST',
+                            body: JSON.stringify(registerForm)
+                        });
+                        token.value = data.access_token;
+                        refreshToken.value = data.refresh_token;
+                        localStorage.setItem('chirenat_token', token.value);
+                        localStorage.setItem('chirenat_refresh_token', refreshToken.value);
+                        isLoggedIn.value = true;
+                        ElMessage.success('注册成功');
+                        loadUserInfo();
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+                
+                const handleLogout = () => {
+                    token.value = '';
+                    refreshToken.value = '';
+                    localStorage.removeItem('chirenat_token');
+                    localStorage.removeItem('chirenat_refresh_token');
+                    isLoggedIn.value = false;
+                    currentPage.value = 'dashboard';
+                };
+                
+                const loadUserInfo = async () => {
+                    try {
+                        const data = await apiRequest('/api/users/me');
+                        Object.assign(userInfo, data);
+                        profileForm.username = data.username;
+                        profileForm.phone = data.phone;
+                        profileForm.email = data.email || '';
+                    } catch (error) {
+                        console.error('加载用户信息失败', error);
+                    }
+                };
+                
+                const updateProfile = async () => {
+                    try {
+                        await apiRequest('/api/users/me', {
+                            method: 'PUT',
+                            body: JSON.stringify(profileForm)
+                        });
+                        ElMessage.success('保存成功');
+                        profileForm.password = '';
+                        loadUserInfo();
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    }
+                };
+                
+                const loadTokens = async () => {
+                    try {
+                        tokens.value = await apiRequest('/api/tunnels/auth-token');
+                    } catch (error) {
+                        console.error('加载 Token 失败', error);
+                    }
+                };
+                
+                const createToken = async () => {
+                    try {
+                        const data = await apiRequest('/api/tunnels/auth-token', {
+                            method: 'POST',
+                            body: JSON.stringify(newToken)
+                        });
+                        tokens.value.unshift(data);
+                        newToken.description = '';
+                        showCreateTokenDialog.value = false;
+                        ElMessage.success('Token 创建成功');
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    }
+                };
+                
+                const revokeToken = async (tokenId) => {
+                    try {
+                        await ElMessageBox.confirm('确定要撤销这个 Token 吗？', '提示');
+                        await apiRequest(`/api/tunnels/auth-token/${tokenId}`, {
+                            method: 'DELETE'
+                        });
+                        ElMessage.success('Token 已撤销');
+                        loadTokens();
+                    } catch (error) {
+                        if (error !== 'cancel') {
+                            ElMessage.error(error.message);
+                        }
+                    }
+                };
+                
+                const loadMappings = async () => {
+                    try {
+                        mappings.value = await apiRequest('/api/mappings');
+                    } catch (error) {
+                        console.error('加载映射失败', error);
+                    }
+                };
+                
+                const saveMapping = async () => {
+                    try {
+                        if (editingMapping.value) {
+                            await apiRequest(`/api/mappings/${editingMapping.value.id}`, {
+                                method: 'PUT',
+                                body: JSON.stringify(mappingForm)
+                            });
+                            ElMessage.success('更新成功');
+                        } else {
+                            await apiRequest('/api/mappings', {
+                                method: 'POST',
+                                body: JSON.stringify(mappingForm)
+                            });
+                            ElMessage.success('创建成功');
+                        }
+                        showCreateMappingDialog.value = false;
+                        editingMapping.value = null;
+                        loadMappings();
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    }
+                };
+                
+                const editMapping = (mapping) => {
+                    editingMapping.value = mapping;
+                    Object.assign(mappingForm, {
+                        name: mapping.name,
+                        local_host: mapping.local_host,
+                        local_port: mapping.local_port,
+                        protocol: mapping.protocol
+                    });
+                    showCreateMappingDialog.value = true;
+                };
+                
+                const deleteMapping = async (id) => {
+                    try {
+                        await ElMessageBox.confirm('确定要删除这个映射吗？', '提示');
+                        await apiRequest(`/api/mappings/${id}`, {
+                            method: 'DELETE'
+                        });
+                        ElMessage.success('删除成功');
+                        loadMappings();
+                    } catch (error) {
+                        if (error !== 'cancel') {
+                            ElMessage.error(error.message);
+                        }
+                    }
+                };
+                
+                const loadSubdomains = async () => {
+                    try {
+                        subdomains.value = await apiRequest('/api/subdomains');
+                    } catch (error) {
+                        console.error('加载子域名失败', error);
+                    }
+                };
+                
+                const createSubdomain = async () => {
+                    try {
+                        await apiRequest('/api/subdomains', {
+                            method: 'POST',
+                            body: JSON.stringify(subdomainForm)
+                        });
+                        ElMessage.success('申请成功');
+                        showCreateSubdomainDialog.value = false;
+                        Object.assign(subdomainForm, { subdomain: '', mapping_id: null, ssl_enabled: false });
+                        loadSubdomains();
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    }
+                };
+                
+                const deleteSubdomain = async (id) => {
+                    try {
+                        await ElMessageBox.confirm('确定要释放这个子域名吗？', '提示');
+                        await apiRequest(`/api/subdomains/${id}`, {
+                            method: 'DELETE'
+                        });
+                        ElMessage.success('释放成功');
+                        loadSubdomains();
+                    } catch (error) {
+                        if (error !== 'cancel') {
+                            ElMessage.error(error.message);
+                        }
+                    }
+                };
+                
+                const loadOrders = async () => {
+                    try {
+                        orders.value = await apiRequest('/api/orders');
+                    } catch (error) {
+                        console.error('加载订单失败', error);
+                    }
+                };
+                
+                const createOrder = async () => {
+                    try {
+                        await apiRequest('/api/orders', {
+                            method: 'POST',
+                            body: JSON.stringify(orderForm)
+                        });
+                        ElMessage.success('订单创建成功');
+                        showCreateOrderDialog.value = false;
+                        loadOrders();
+                    } catch (error) {
+                        ElMessage.error(error.message);
+                    }
+                };
+                
+                const getMappingName = (mappingId) => {
+                    const mapping = mappings.value.find(m => m.id === mappingId);
+                    return mapping ? mapping.name : '-';
+                };
+                
+                const getPlanName = (planType) => {
+                    const names = { basic: '基础版', pro: '专业版', enterprise: '企业版' };
+                    return names[planType] || planType;
+                };
+                
+                const getOrderStatusName = (status) => {
+                    const names = { pending: '待支付', paid: '已支付', expired: '已过期', cancelled: '已取消' };
+                    return names[status] || status;
+                };
+                
+                const getOrderStatusType = (status) => {
+                    const types = { pending: 'warning', paid: 'success', expired: 'info', cancelled: 'danger' };
+                    return types[status] || 'info';
+                };
+                
+                const copyText = async (text) => {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        ElMessage.success('已复制到剪贴板');
+                    } catch {
+                        ElMessage.error('复制失败');
+                    }
+                };
+                
+                const formatDate = (dateStr) => {
+                    if (!dateStr) return '-';
+                    return new Date(dateStr).toLocaleString('zh-CN');
+                };
+                
+                const handleUserCommand = (command) => {
+                    if (command === 'profile') {
+                        currentPage.value = 'profile';
+                    } else if (command === 'logout') {
+                        handleLogout();
+                    }
+                };
+                
+                return {
+                    isLoggedIn,
+                    loading,
+                    loginTab,
+                    activeMenu,
+                    currentPage,
+                    codeCountdown,
+                    userInfo,
+                    loginForm,
+                    phoneForm,
+                    registerForm,
+                    newToken,
+                    showCreateTokenDialog,
+                    mappingForm,
+                    showCreateMappingDialog,
+                    editingMapping,
+                    subdomainForm,
+                    showCreateSubdomainDialog,
+                    orderForm,
+                    showCreateOrderDialog,
+                    tokens,
+                    mappings,
+                    subdomains,
+                    orders,
+                    profileForm,
+                    pageTitle,
+                    baseDomain: BASE_DOMAIN,
+                    sendCode,
+                    handleLogin,
+                    handlePhoneLogin,
+                    handleRegister,
+                    handleLogout,
+                    loadUserInfo,
+                    updateProfile,
+                    loadTokens,
+                    createToken,
+                    revokeToken,
+                    loadMappings,
+                    saveMapping,
+                    editMapping,
+                    deleteMapping,
+                    loadSubdomains,
+                    createSubdomain,
+                    deleteSubdomain,
+                    loadOrders,
+                    createOrder,
+                    getMappingName,
+                    getPlanName,
+                    getOrderStatusName,
+                    getOrderStatusType,
+                    copyText,
+                    formatDate,
+                    handleUserCommand,
+                    // Icons
+                    UserIcon: Icons.User,
+                    LockIcon: Icons.Lock,
+                    IphoneIcon: Icons.Iphone,
+                    MessageIcon: Icons.Message,
+                    OdometerIcon: Icons.Odometer,
+                    ConnectionIcon: Icons.Connection,
+                    LinkIcon: Icons.Link,
+                    GlobeIcon: Icons.Globe,
+                    ShoppingCartIcon: Icons.ShoppingCart,
+                    ArrowDownIcon: Icons.ArrowDown,
+                    PlusIcon: Icons.Plus,
+                    CopyDocumentIcon: Icons.CopyDocument
+                };
+            }
+        });
+        
+        app.use(ElementPlus);
+        
+        for (const [key, component] of Object.entries(Icons)) {
+            app.component(key, component);
+        }
+        
+        app.mount('#app');
+    </script>
+</body>
+</html>

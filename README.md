@@ -75,6 +75,8 @@ bash scripts/build_client_ubuntu.sh
 bash scripts/build_server_ubuntu.sh
 ```
 
+> **注意**：编译脚本会自动检测系统的 OpenSSL 版本，并添加兼容性编译选项。支持 OpenSSL 1.1.x 和 OpenSSL 3.x。
+
 #### CMake
 
 ```bash

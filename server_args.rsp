@@ -1,0 +1,14 @@
+/EHsc
+/std:c++17
+/W3
+/O2
+/I"C:\OpenSSL-Win64\include"
+/I"G:\WorkSpace\ChireNat\include"
+/link
+/LIBPATH:"C:\OpenSSL-Win64\lib\VC\x64\MD"
+libssl.lib
+libcrypto.lib
+ws2_32.lib
+crypt32.lib
+/OUT:"G:\WorkSpace\ChireNat\bin\nat_server.exe"
+"G:\WorkSpace\ChireNat\src\server\nat_server.cpp"

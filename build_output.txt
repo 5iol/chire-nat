@@ -1,0 +1,46 @@
+Compiling server...
+nat_server.cpp
+G:\WorkSpace\ChireNat\src\server\nat_server.cpp(477): warning C4244: “初始化”: 从“SOCKET”转换到“int”，可能丢失数据
+G:\WorkSpace\ChireNat\src\server\nat_server.cpp(489): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+G:\WorkSpace\ChireNat\src\server\nat_server.cpp(491): warning C4996: 'gethostbyname': Use getaddrinfo() or GetAddrInfoW() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+G:\WorkSpace\ChireNat\src\server\nat_server.cpp(1029): warning C4244: “初始化”: 从“SOCKET”转换到“int”，可能丢失数据
+G:\WorkSpace\ChireNat\src\server\nat_server.cpp(2357): warning C4244: “初始化”: 从“SOCKET”转换到“int”，可能丢失数据
+G:\WorkSpace\ChireNat\src\server\nat_server.cpp(2397): warning C4244: “初始化”: 从“SOCKET”转换到“int”，可能丢失数据
+G:\WorkSpace\ChireNat\src\server\nat_server.cpp(2371): warning C4996: 'inet_ntoa': Use inet_ntop() or InetNtop() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+Microsoft (R) Incremental Linker Version 14.44.35223.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+/out:nat_server.exe 
+/LIBPATH:C:\OpenSSL-Win64\lib\VC\x64\MD 
+libssl.lib 
+libcrypto.lib 
+ws2_32.lib 
+crypt32.lib 
+/OUT:G:\WorkSpace\ChireNat\bin\nat_server.exe 
+nat_server.obj 
+Compiling client...
+nat_client.cpp
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(591): warning C4477: “snprintf”: 格式字符串“%d”需要类型“int”的参数，但可变参数 3 拥有了类型“socket_t”
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(591): note: 请考虑在格式字符串中使用“%lld”
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(591): note: 请考虑在格式字符串中使用“%Id”
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(591): note: 请考虑在格式字符串中使用“%I64d”
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(594): warning C4244: “参数”: 从“socket_t”转换到“int”，可能丢失数据
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(570): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(630): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(632): warning C4996: 'inet_addr': Use inet_pton() or InetPton() instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings
+G:\WorkSpace\ChireNat\src\client\nat_client.cpp(1206): warning C4244: “初始化”: 从“socket_t”转换到“int”，可能丢失数据
+Microsoft (R) Incremental Linker Version 14.44.35223.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+/out:nat_client.exe 
+/LIBPATH:C:\OpenSSL-Win64\lib\VC\x64\MD 
+libssl.lib 
+libcrypto.lib 
+ws2_32.lib 
+crypt32.lib 
+user32.lib 
+shell32.lib 
+/OUT:G:\WorkSpace\ChireNat\bin\nat_client.exe 
+nat_client.obj 
+Copying files...
+Build completed successfully!
